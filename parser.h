@@ -1,3 +1,6 @@
+#ifndef PARSER_H
+#define PARSER_H
+
 #include <string.h>
 #include "shell.h"
 
@@ -8,3 +11,5 @@ typedef struct Command {
 } Command;
 
 Command parseInput(char* buffer);
+
+#endif

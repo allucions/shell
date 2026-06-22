@@ -1,6 +1,6 @@
-#include <stdio.h>
 #include <stdlib.h>
 #include "parser.h"
+#include "executor.h"
 
 void flushstdin() {
     int c;
@@ -19,16 +19,6 @@ int readInput(char* buffer) {
     } else {
         flushstdin();
     }   
-
-    return 0;
-}
-
-int executeCommand(Command* cmd) {
-    printf("cmd: %s\n", cmd->name);
-    
-    for (int i = 0; i < cmd->numArgs; i++) {
-        printf("arg%d: %s\n", i, cmd->args[i]);
-    }
 
     return 0;
 }
