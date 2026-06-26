@@ -2,6 +2,8 @@
 #include "parser.h"
 #include "executor.h"
 
+#define ERR_STDIN 0xE1
+
 void flushstdin() {
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
@@ -9,7 +11,7 @@ void flushstdin() {
 
 int readInput(char* buffer) {
     if (fgets(buffer, MAX_INPUT_BUFFER, stdin) == NULL) {
-        return 1;
+        return ERR_STDIN;
     }     
 
     char* p;
@@ -34,8 +36,8 @@ int main(int argc, char* argv[]) {
         result = readInput(inputBuffer);
 
         if (result == 0) {
-            cmd = parseInput(inputBuffer);
-            if (cmd.name != NULL) { 
+            cmd = tokenizeInput(inputBuffer);
+            if (cmd.args[0] != NULL && cmd.args[0] != '\n') { 
                 executeCommand(&cmd);
             }
         }
