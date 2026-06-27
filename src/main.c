@@ -1,5 +1,7 @@
 #include <stdlib.h>
-#include "parser.h"
+#include <stdio.h>
+#include <string.h>
+#include "lexer.h"
 #include "executor.h"
 
 #define ERR_STDIN 0xE1
@@ -28,7 +30,6 @@ int readInput(char* buffer) {
 int main(int argc, char* argv[]) {
     char inputBuffer[MAX_INPUT_BUFFER];
     int result;
-    Command cmd = {0};
 
     while (1) {
         printf("> ");
@@ -36,10 +37,12 @@ int main(int argc, char* argv[]) {
         result = readInput(inputBuffer);
 
         if (result == 0) {
+            Command cmd = {0};
             cmd = tokenizeInput(inputBuffer);
-            if (cmd.args[0] != NULL && cmd.args[0] != '\n') { 
+            if (cmd.args[0] != NULL && *(cmd.args[0]) != '\n') { 
                 executeCommand(&cmd);
             }
+            destroyCommand(&cmd);
         }
         else if (result == 1) {
             return 1;

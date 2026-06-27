@@ -1,8 +1,6 @@
 #ifndef LEXER_H 
 #define LEXER_H 
 
-#include <string.h>
-#include <stdio.h>
 #include "shell.h"
 
 typedef struct Command { 
@@ -11,5 +9,6 @@ typedef struct Command {
 } Command;
 
 Command tokenizeInput(char* buffer);
+void destroyCommand(Command* cmd); 
 
 #endif

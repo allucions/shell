@@ -1,4 +1,5 @@
-#include "executor.h"
+#include <stdio.h>
+#include "lexer.h"
 
 int executeCommand(Command* cmd) {
     printf("cmd: %s\n", cmd->args[0]);

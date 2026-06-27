@@ -1,11 +1,12 @@
 #include <ctype.h>
 #include <stdlib.h>
-#include "parser.h"
+#include <stdio.h>
+#include <string.h>
+#include "lexer.h"
 
 typedef enum {
     STATE_DEFAULT,
     STATE_INTOKEN,
-    STATE_INSPACE,
     STATE_INQUOTE
 } LexerState;
 
@@ -27,7 +28,7 @@ CharType getCharType(char c) {
     return CHAR_NONSPACE;
 }
 
-char* createTokenStr(char* start, char* end) {
+char* copyToken(char* start, char* end) {
     if (start > end) return NULL; // to handle empty quotes
     size_t tokenSize = end - start + 2; // +1 for actual str length, +1 for \0
     char* tokenStr = malloc(sizeof(char) * tokenSize);
@@ -43,13 +44,16 @@ char* createTokenStr(char* start, char* end) {
 }
 
 int createToken(Command* cmd, char* start, char* end) {
-    char* tokenStr = createTokenStr(start, end);
+    char* tokenStr = copyToken(start, end);
     if (tokenStr == NULL) return -1;
 
     printf("%s\n", tokenStr);
-
-    cmd->args[cmd->numArgs] = tokenStr;
-    cmd->numArgs++;
+    if (cmd->numArgs < MAX_INPUT_ARGS) {
+        cmd->args[cmd->numArgs] = tokenStr;
+        cmd->numArgs++;
+    } else {
+        // return error code here
+    }
     return 0;
 }
 
@@ -63,18 +67,14 @@ Command tokenizeInput(char* rawBuffer) {
    
     char *current = rawBuffer;
     char *tokenStart = NULL;
-    char *tokenEnd = NULL;
     LexerState lexerState = STATE_DEFAULT;
     
     // echo "hello world"
 
     while (*current != '\0') {
-        // printf("%d\n", getCharType(*current)); 
-
         CharType charType = getCharType(*current); 
 
         switch (lexerState) {
-            case STATE_INSPACE:
             case STATE_DEFAULT:
                 if (charType == CHAR_NONSPACE || charType == CHAR_QUOTE) {
                     if (charType == CHAR_NONSPACE) {
@@ -84,7 +84,6 @@ Command tokenizeInput(char* rawBuffer) {
                     }
 
                     tokenStart = current;
-                    tokenEnd = current;
                     printf("token start: %c at %p\n", *tokenStart, tokenStart);
                 }
                 break;
@@ -92,22 +91,18 @@ Command tokenizeInput(char* rawBuffer) {
             case STATE_INTOKEN:
                 if (charType == CHAR_SPACE) {
                     // token has ended
-                    printf("token end: %c at %p\n", *tokenEnd, tokenEnd);
-                    lexerState = STATE_INSPACE;
-                    createToken(&cmd, tokenStart, tokenEnd);
-                } else { 
-                    tokenEnd = current;
-                }
+                    printf("token end: %c at %p\n", *(current - 1), current);
+                    lexerState = STATE_DEFAULT;
+                    createToken(&cmd, tokenStart, current - 1);
+                } 
                 
                 break;
             case STATE_INQUOTE:
                 if (charType == CHAR_QUOTE) {
-                    printf("token end: %c at %p\n", *tokenEnd, tokenEnd);
+                    printf("token end: %c at %p\n", *current, current);
                     lexerState = STATE_DEFAULT; 
-                    createToken(&cmd, tokenStart + 1, tokenEnd);
-                } else {
-                    tokenEnd = current;
-                }
+                    createToken(&cmd, tokenStart + 1, current - 1);
+                } 
 
                 break;
        }
@@ -117,11 +112,20 @@ Command tokenizeInput(char* rawBuffer) {
     }
 
     if (lexerState == STATE_INTOKEN) { // reached end of buffer, get last token
-        printf("token end: %c at %p\n", *tokenEnd, tokenEnd);
-        createToken(&cmd, tokenStart, tokenEnd);
+        printf("token end: %c at %p\n", *(current - 1), current - 1);
+        createToken(&cmd, tokenStart, current - 1);
     }
 
     return cmd;
 }
 
+void destroyCommand(Command* cmd) {
+    if (cmd == NULL) return;
 
+    for (int i = 0; i < cmd->numArgs; i++){
+        if (cmd->args[i] != NULL) {
+            printf("deallocating arg%d at %p\n", i, cmd->args[i]); 
+            free(cmd->args[i]); 
+        }
+    }
+}
