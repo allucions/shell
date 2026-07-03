@@ -1,8 +1,12 @@
 # Compiler and compilation flags
 CC = gcc
-CFLAGS = -Wall -Wextra -std=c23 -Iinclude
+CFLAGS = -Wall -Wextra -std=c23 -Iinclude 
 
 TARGET = build/main.exe
+
+ifeq ($(DEBUG), 1)
+    CFLAGS += -DDEBUG
+endif
 
 SRC = src/main.c \
       src/lexer.c \

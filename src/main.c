@@ -27,9 +27,14 @@ int readInput(char* buffer) {
     return 0;
 }
 
+void printErrorMessage(const char* msg) {
+    printf("Error: %s\n", msg);
+}
+
 int main(int argc, char* argv[]) {
     char inputBuffer[MAX_INPUT_BUFFER];
     int result;
+    TokenStream tokenStream = {0};
 
     while (1) {
         printf("> ");
@@ -37,12 +42,20 @@ int main(int argc, char* argv[]) {
         result = readInput(inputBuffer);
 
         if (result == 0) {
-            Command cmd = {0};
-            cmd = tokenizeInput(inputBuffer);
-            if (cmd.args[0] != NULL && *(cmd.args[0]) != '\n') { 
-                executeCommand(&cmd);
+            if (*inputBuffer == '\0') continue;
+            result = tokenizeInput(&tokenStream, inputBuffer);
+            
+            switch (result) {
+                case LEXER_SUCCESS:
+                    executeCommandDebug(&tokenStream);
+                    break; 
+                case LEXER_ERR_MAXARGS:
+                    printErrorMessage("Maximum arguments reached");
+                default:
+                    break;
             }
-            destroyCommand(&cmd);
+
+            destroyTokenStream(&tokenStream);
         }
         else if (result == 1) {
             return 1;

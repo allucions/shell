@@ -28,8 +28,13 @@ CharType getCharType(char c) {
     return CHAR_NONSPACE;
 }
 
-char* copyToken(char* start, char* end) {
-    if (start > end) return NULL; // to handle empty quotes
+char* copyToken(char* start, char* end, int* tokenLengthOut) {
+    if (start > end) { // empty quote
+        char* tokenStr = malloc(sizeof(char) * 1);
+        tokenStr[0] = '\0';
+        return tokenStr;
+    }
+
     size_t tokenSize = end - start + 2; // +1 for actual str length, +1 for \0
     char* tokenStr = malloc(sizeof(char) * tokenSize);
 
@@ -40,33 +45,37 @@ char* copyToken(char* start, char* end) {
     memcpy(tokenStr, start, tokenSize - 1);
     
     tokenStr[tokenSize - 1] = '\0';
+    *tokenLengthOut = tokenSize - 1;
     return tokenStr;
 }
 
-int createToken(Command* cmd, char* start, char* end) {
-    char* tokenStr = copyToken(start, end);
-    if (tokenStr == NULL) return -1;
-
-    printf("%s\n", tokenStr);
-    if (cmd->numArgs < MAX_INPUT_ARGS) {
-        cmd->args[cmd->numArgs] = tokenStr;
-        cmd->numArgs++;
-    } else {
-        // return error code here
+LexerResult createToken(TokenStream* ts, char* start, char* end) {
+    if (ts->numTokens >= MAX_INPUT_ARGS) {
+        return LEXER_ERR_MAXARGS;
     }
+
+    int tokenLen = 0;
+    char* tokenStr = copyToken(start, end, &tokenLen);
+    
+    if (tokenStr == NULL) return LEXER_ERR_MALLOC;
+
+    ts->tokens[ts->numTokens].type = TOKEN_TEXT; //default for now
+    ts->tokens[ts->numTokens].text = tokenStr;
+    ts->tokens[ts->numTokens].length = tokenLen;
+    ts->numTokens++;
+
+    DEBUG_PRINT("%s\n", tokenStr);
     return 0;
 }
 
-Command tokenizeInput(char* rawBuffer) {
-    Command cmd = {0};
-
+LexerResult tokenizeInput(TokenStream* ts, char* rawBuffer) {
     if (*rawBuffer == '\0') { // empty string
-        cmd.args[0] = NULL;
-        return cmd;
+        return LEXER_EMPTY_STR;
     }
    
     char *current = rawBuffer;
     char *tokenStart = NULL;
+    int result;
     LexerState lexerState = STATE_DEFAULT;
     
     // echo "hello world"
@@ -84,24 +93,26 @@ Command tokenizeInput(char* rawBuffer) {
                     }
 
                     tokenStart = current;
-                    printf("token start: %c at %p\n", *tokenStart, tokenStart);
+                    DEBUG_PRINT("token start: %c at %p\n", *tokenStart, tokenStart);
                 }
                 break;
 
             case STATE_INTOKEN:
                 if (charType == CHAR_SPACE) {
                     // token has ended
-                    printf("token end: %c at %p\n", *(current - 1), current);
+                    DEBUG_PRINT("token end: %c at %p\n", *(current - 1), current);
                     lexerState = STATE_DEFAULT;
-                    createToken(&cmd, tokenStart, current - 1);
+                    result = createToken(ts, tokenStart, current - 1);
+                    if (result) return result;
                 } 
                 
                 break;
             case STATE_INQUOTE:
                 if (charType == CHAR_QUOTE) {
-                    printf("token end: %c at %p\n", *current, current);
+                    DEBUG_PRINT("token end: %c at %p\n", *current, current);
                     lexerState = STATE_DEFAULT; 
-                    createToken(&cmd, tokenStart + 1, current - 1);
+                    result = createToken(ts, tokenStart + 1, current - 1);
+                    if (result) return result;
                 } 
 
                 break;
@@ -112,20 +123,24 @@ Command tokenizeInput(char* rawBuffer) {
     }
 
     if (lexerState == STATE_INTOKEN) { // reached end of buffer, get last token
-        printf("token end: %c at %p\n", *(current - 1), current - 1);
-        createToken(&cmd, tokenStart, current - 1);
+        DEBUG_PRINT("token end: %c at %p\n", *(current - 1), current - 1);
+        result = createToken(ts, tokenStart, current - 1);
+        if (result) return result;
     }
 
-    return cmd;
+    return LEXER_SUCCESS;
 }
 
-void destroyCommand(Command* cmd) {
-    if (cmd == NULL) return;
+void destroyTokenStream(TokenStream* ts) {
+    if (ts == NULL) return;
 
-    for (int i = 0; i < cmd->numArgs; i++){
-        if (cmd->args[i] != NULL) {
-            printf("deallocating arg%d at %p\n", i, cmd->args[i]); 
-            free(cmd->args[i]); 
+    for (int i = 0; i < ts->numTokens; i++){
+        if (ts->tokens[i].text != NULL) {
+            DEBUG_PRINT("deallocating token%d at %p\n", i, &(ts->tokens[i]));
+            free((char*)ts->tokens[i].text);
+            ts->tokens[i].text = NULL;
         }
+        memset(&(ts->tokens[i]), 0, sizeof(Token));
     }
+    ts->numTokens = 0;
 }

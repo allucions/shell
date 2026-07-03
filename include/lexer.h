@@ -3,12 +3,29 @@
 
 #include "shell.h"
 
-typedef struct Command { 
-    char* args[MAX_INPUT_ARGS]; 
-    int numArgs; 
-} Command;
+typedef enum {
+    LEXER_SUCCESS = 0,
+    LEXER_EMPTY_STR,
+    LEXER_ERR_MALLOC,
+    LEXER_ERR_MAXARGS
+} LexerResult;
 
-Command tokenizeInput(char* buffer);
-void destroyCommand(Command* cmd); 
+typedef enum {
+    TOKEN_TEXT
+} TokenType;
+
+typedef struct Token {
+    TokenType type;
+    const char* text;
+    size_t length;
+} Token;
+
+typedef struct TokenStream { 
+    Token tokens[MAX_INPUT_ARGS]; 
+    int numTokens; 
+} TokenStream;
+
+LexerResult tokenizeInput(TokenStream* ts, char* buffer);
+void destroyTokenStream(TokenStream* ts); 
 
 #endif
