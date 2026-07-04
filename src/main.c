@@ -3,8 +3,15 @@
 #include <string.h>
 #include "lexer.h"
 #include "executor.h"
+#include "parser.h"
 
-#define ERR_STDIN 0xE1
+#define ERR_STDIN 0xE
+
+typedef enum {
+    MSG_OK = 0,
+    MSG_INFO,
+    MSG_ERR_INPUT
+} MessageType;
 
 void flushstdin() {
     int c;
@@ -27,14 +34,24 @@ int readInput(char* buffer) {
     return 0;
 }
 
-void printErrorMessage(const char* msg) {
-    printf("Error: %s\n", msg);
+void consoleOutput(MessageType type, const char* msg) {
+    switch (type) {
+        case MSG_OK:
+            printf("Success: %s\n", msg);
+            break;
+        case MSG_ERR_INPUT:
+            printf("Input error: %s\n", msg);
+            break;
+        default:
+            printf("%s\n", msg);
+    }
 }
 
 int main(int argc, char* argv[]) {
     char inputBuffer[MAX_INPUT_BUFFER];
     int result;
     TokenStream tokenStream = {0};
+    Command command = {0};
 
     while (1) {
         printf("> ");
@@ -47,10 +64,15 @@ int main(int argc, char* argv[]) {
             
             switch (result) {
                 case LEXER_SUCCESS:
-                    executeCommandDebug(&tokenStream);
+                    parseTokenStream(&tokenStream, &command);
+                    executeCommandDebug(&command);
                     break; 
                 case LEXER_ERR_MAXARGS:
-                    printErrorMessage("Maximum arguments reached");
+                    consoleOutput(MSG_ERR_INPUT, "Maximum arguments reached");
+                    break;
+                case LEXER_ERR_QUOTE_MISMATCH:
+                    consoleOutput(MSG_ERR_INPUT, "Uninterrupted quote");
+                    break;
                 default:
                     break;
             }

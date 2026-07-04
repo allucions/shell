@@ -7,7 +7,8 @@ typedef enum {
     LEXER_SUCCESS = 0,
     LEXER_EMPTY_STR,
     LEXER_ERR_MALLOC,
-    LEXER_ERR_MAXARGS
+    LEXER_ERR_MAXARGS,
+    LEXER_ERR_QUOTE_MISMATCH
 } LexerResult;
 
 typedef enum {

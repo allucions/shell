@@ -10,11 +10,15 @@ endif
 
 SRC = src/main.c \
       src/lexer.c \
-      src/executor.c
+      src/executor.c \
+	  src/parser.c \
+	  src/builtins.c
 
 OBJ = build/main.o \
       build/lexer.o \
-      build/executor.o
+      build/executor.o \
+	  build/parser.o \
+	  build/builtins.o
 
 all: $(TARGET)
 

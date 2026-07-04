@@ -31,16 +31,16 @@ CharType getCharType(char c) {
 char* copyToken(char* start, char* end, int* tokenLengthOut) {
     if (start > end) { // empty quote
         char* tokenStr = malloc(sizeof(char) * 1);
+        if (tokenStr == NULL) return NULL;
         tokenStr[0] = '\0';
+        *tokenLengthOut = 0;
         return tokenStr;
     }
 
     size_t tokenSize = end - start + 2; // +1 for actual str length, +1 for \0
     char* tokenStr = malloc(sizeof(char) * tokenSize);
 
-    if (tokenStr == NULL) {
-        return NULL;
-    }
+    if (tokenStr == NULL) return NULL;
 
     memcpy(tokenStr, start, tokenSize - 1);
     
@@ -126,6 +126,8 @@ LexerResult tokenizeInput(TokenStream* ts, char* rawBuffer) {
         DEBUG_PRINT("token end: %c at %p\n", *(current - 1), current - 1);
         result = createToken(ts, tokenStart, current - 1);
         if (result) return result;
+    } else if (lexerState == STATE_INQUOTE) { // uninterrupted quote
+        return LEXER_ERR_QUOTE_MISMATCH;
     }
 
     return LEXER_SUCCESS;
