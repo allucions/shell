@@ -1,13 +1,14 @@
 #include <stdio.h>
 #include <string.h>
 #include "builtins.h"
+#include "shell.h"
 
 typedef struct {
     const char* name;
     BuiltinHandler handler;
 } BuiltinEntry;
 
-ExecutorResult builtinEcho(Command *cmd) {
+ShellResult builtinEcho(ShellContext* ctx, Command *cmd) {
     if (cmd->argc == 1) printf("Hello from echo");
 
     for (int i = 1; i < cmd->argc; i++) {
@@ -26,13 +27,13 @@ static const BuiltinEntry builtinTable[] = {
 
 static const size_t NUM_BUILTINS = sizeof(builtinTable) / sizeof(BuiltinEntry);
 
-ExecutorResult dispatchBuiltin(Command* cmd) {
-    ExecutorResult result;
+ShellResult dispatchBuiltin(ShellContext* ctx, Command* cmd) {
+    ShellResult result;
 
     for (size_t i = 0; i < NUM_BUILTINS; i++) {
         if (strcmp(builtinTable[i].name, cmd->argv[0]->text) == 0) {
             DEBUG_PRINT("Executing builtin %s\n", builtinTable[i].name); 
-            result = builtinTable[i].handler(cmd); // execute the builtin functionand return result
+            result = builtinTable[i].handler(ctx, cmd);
             return result;
         }
     }

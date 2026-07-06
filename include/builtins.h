@@ -1,11 +1,12 @@
 #ifndef BUILTINS_H
 #define BUILTINS_H
 
-#include "executor.h"
+#include "console.h"
+#include "shell.h"
+#include "parser.h"
 
+typedef ShellResult (*BuiltinHandler)(ShellContext* ctx, Command* cmd);
 
-typedef ExecutorResult (*BuiltinHandler)(Command* cmd);
-
-ExecutorResult dispatchBuiltin(Command* cmd);
+ShellResult dispatchBuiltin(ShellContext* ctx, Command* cmd);
 
 #endif

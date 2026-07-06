@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "parser.h"
 
-ParserResult parseTokenStream(TokenStream* ts, Command* out) {
+ShellResult parseTokenStream(TokenStream* ts, Command* out) {
     if (ts == NULL || out == NULL) return PARSER_ERR_NULLPTR;
     
     for (int i = 0; i < ts->numTokens; i++) {

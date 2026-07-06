@@ -49,7 +49,7 @@ char* copyToken(char* start, char* end, int* tokenLengthOut) {
     return tokenStr;
 }
 
-LexerResult createToken(TokenStream* ts, char* start, char* end) {
+ShellResult createToken(TokenStream* ts, char* start, char* end) {
     if (ts->numTokens >= MAX_INPUT_ARGS) {
         return LEXER_ERR_MAXARGS;
     }
@@ -68,14 +68,14 @@ LexerResult createToken(TokenStream* ts, char* start, char* end) {
     return 0;
 }
 
-LexerResult tokenizeInput(TokenStream* ts, char* rawBuffer) {
+ShellResult tokenizeInput(TokenStream* ts, char* rawBuffer) {
     if (*rawBuffer == '\0') { // empty string
         return LEXER_EMPTY_STR;
     }
    
     char *current = rawBuffer;
     char *tokenStart = NULL;
-    int result;
+    ShellResult result;
     LexerState lexerState = STATE_DEFAULT;
     
     // echo "hello world"

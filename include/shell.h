@@ -1,9 +1,33 @@
+#ifndef SHELL_H
+#define SHELL_H
+
 // Shell default configs
 #define MAX_INPUT_BUFFER 256
 #define MAX_INPUT_ARGS 16
 
 #ifdef DEBUG
-    #define DEBUG_PRINT(fmt, ...) printf("[DEBUG] %s:%d: " fmt, __FILE__, __LINE__, ##__VA_ARGS__)
+#define DEBUG_PRINT(fmt, ...) printf("[DEBUG] %s:%d: " fmt, __FILE__, __LINE__, ##__VA_ARGS__)
 #else
-    #define DEBUG_PRINT(fmt, ...) do {} while (0)
+#define DEBUG_PRINT(fmt, ...) do {} while (0)
+#endif
+
+typedef enum {
+    // Executor
+    EXEC_OK = 0,
+    EXEC_BUILTIN_MISMATCH,
+    EXEC_ERR,
+    EXEC_ERR_NO_ARGS,
+
+    // Lexer
+    LEXER_SUCCESS = 0,
+    LEXER_EMPTY_STR,
+    LEXER_ERR_MALLOC,
+    LEXER_ERR_MAXARGS,
+    LEXER_ERR_QUOTE_MISMATCH,
+
+    // Parser
+    PARSER_SUCCESS = 0,
+    PARSER_ERR_NULLPTR
+} ShellResult;
+
 #endif

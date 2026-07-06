@@ -12,13 +12,15 @@ SRC = src/main.c \
       src/lexer.c \
       src/executor.c \
 	  src/parser.c \
-	  src/builtins.c
+	  src/builtins.c \
+	  src/console.c
 
 OBJ = build/main.o \
       build/lexer.o \
       build/executor.o \
 	  build/parser.o \
-	  build/builtins.o
+	  build/builtins.o \
+	  build/console.o
 
 all: $(TARGET)
 
