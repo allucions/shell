@@ -1,6 +1,7 @@
 #include "parser.h"
 #include "executor.h"
 #include "builtins.h"
+#include "shell.h"
 
 ShellResult executeCommandDebug(ShellContext* ctx, Command* cmd) {
     if (cmd->argc == 0) return EXEC_ERR_NO_ARGS;
@@ -14,11 +15,14 @@ ShellResult executeCommandDebug(ShellContext* ctx, Command* cmd) {
     ShellResult result;
     result = dispatchBuiltin(ctx, cmd);
 
-    if (result == EXEC_BUILTIN_MISMATCH) {
+    if (result != EXEC_BUILTIN_MISMATCH) {
+        return result;
+    } else {
         // handle external command execution
     }
 
-    return result;
+
+    return EXEC_ERR_UNKNOWN_CMD;
 }
 
 

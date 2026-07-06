@@ -12,21 +12,16 @@
 #endif
 
 typedef enum {
-    // Executor
-    EXEC_OK = 0,
+    RESULT_OK = 0,
+    ERR_STDIN,
     EXEC_BUILTIN_MISMATCH,
     EXEC_ERR,
     EXEC_ERR_NO_ARGS,
-
-    // Lexer
-    LEXER_SUCCESS = 0,
+    EXEC_ERR_UNKNOWN_CMD,
     LEXER_EMPTY_STR,
     LEXER_ERR_MALLOC,
     LEXER_ERR_MAXARGS,
     LEXER_ERR_QUOTE_MISMATCH,
-
-    // Parser
-    PARSER_SUCCESS = 0,
     PARSER_ERR_NULLPTR
 } ShellResult;
 

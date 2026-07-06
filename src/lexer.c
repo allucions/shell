@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "lexer.h"
+#include "shell.h"
 
 typedef enum {
     STATE_DEFAULT,
@@ -130,7 +131,7 @@ ShellResult tokenizeInput(TokenStream* ts, char* rawBuffer) {
         return LEXER_ERR_QUOTE_MISMATCH;
     }
 
-    return LEXER_SUCCESS;
+    return RESULT_OK;
 }
 
 void destroyTokenStream(TokenStream* ts) {

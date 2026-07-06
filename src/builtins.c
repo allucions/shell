@@ -17,7 +17,7 @@ ShellResult builtinEcho(ShellContext* ctx, Command *cmd) {
 
     printf("\n");
 
-    return EXEC_OK;
+    return RESULT_OK;
 }
 
 

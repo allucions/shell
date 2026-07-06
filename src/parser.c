@@ -11,5 +11,5 @@ ShellResult parseTokenStream(TokenStream* ts, Command* out) {
     out->argv[ts->numTokens] = NULL;
     out->argc = ts->numTokens;
 
-    return PARSER_SUCCESS;
+    return RESULT_OK;
 }
