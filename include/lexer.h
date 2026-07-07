@@ -6,10 +6,10 @@
 
 typedef enum {
     TOKEN_TEXT
-} TokenType;
+} TokenClassifier;
 
 typedef struct Token {
-    TokenType type;
+    TokenClassifier type;
     const char* text;
     size_t length;
 } Token;

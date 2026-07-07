@@ -4,12 +4,9 @@
 typedef enum {
     MSG_OK = 0,
     MSG_INFO,
+    MSG_ERROR,
     MSG_ERR_INPUT
 } MessageType;
-
-typedef struct {
-    // placeholder for future use
-} ShellContext;
 
 void consoleOutput(MessageType type, const char* msg);
 

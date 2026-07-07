@@ -6,6 +6,9 @@ void consoleOutput(MessageType type, const char* msg) {
         case MSG_OK:
             printf("Success: %s\n", msg);
             break;
+        case MSG_ERROR:
+            printf("Error: %s\n", msg);
+            break;
         case MSG_ERR_INPUT:
             printf("Input error: %s\n", msg);
             break;

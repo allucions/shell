@@ -25,4 +25,11 @@ typedef enum {
     PARSER_ERR_NULLPTR
 } ShellResult;
 
+typedef struct {
+    int running;
+} ShellContext;
+
+ShellContext* createShellContext();
+void destroyShellContext(ShellContext* ctx);
+
 #endif

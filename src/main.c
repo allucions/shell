@@ -35,17 +35,17 @@ ShellResult runCommandPipeline(ShellContext* ctx, char* buffer) {
 
     result = tokenizeInput(&tokenStream, buffer);
     if (result != RESULT_OK) {
-        destroyTokenStream(&tokenStream);
-        return result;
+        goto cleanup;
     }
 
     result = parseTokenStream(&tokenStream, &command);
     if (result != RESULT_OK) {
-        destroyTokenStream(&tokenStream);
-        return result;
+        goto cleanup;
     }
 
     result = executeCommandDebug(ctx, &command);
+
+    cleanup:
     destroyTokenStream(&tokenStream);
     return result;
 }
@@ -66,22 +66,39 @@ void printError(ShellResult result) {
     }
 }
 
+void promptInput(ShellContext* ctx) {
+    (void)ctx;
+    printf("$ ");
+    fflush(stdout);
+}
+
 int main(int argc, char* argv[]) {
+    (void)argc;
+    (void)argv;
     char inputBuffer[MAX_INPUT_BUFFER];
     ShellResult result;
-    ShellContext ctx = {};
+    ShellContext* ctx = createShellContext();
 
-    while (1) {
-        printf("> ");
-        fflush(stdout);
+    if (ctx == NULL) {
+        consoleOutput(MSG_ERROR, "Failed to create shellContext");
+        return 1;
+    }
+    DEBUG_PRINT("Created shellContext at %p\n", ctx);
+
+    while (ctx->running) {
+        promptInput(ctx);
         result = readInput(inputBuffer);
 
         if (result == ERR_STDIN) return 1;
         if (*inputBuffer == '\0') continue;
 
-        result = runCommandPipeline(&ctx, inputBuffer);
+        result = runCommandPipeline(ctx, inputBuffer);
         if (result != RESULT_OK) {
             printError(result);
         }
     }   
+
+    consoleOutput(MSG_INFO, "Exiting...");
+    destroyShellContext(ctx);
+    return 0;
 }
