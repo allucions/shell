@@ -4,6 +4,6 @@
 #include "parser.h"
 #include "shell.h"
 
-ShellResult executeCommandDebug(ShellContext* ctx, Command* cmd);
+ShellResult executeCommand(ShellContext* ctx, Command* cmd);
 
 #endif

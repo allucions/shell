@@ -33,6 +33,7 @@ ShellResult runCommandPipeline(ShellContext* ctx, char* buffer) {
     TokenStream tokenStream = {0};
     Command command = {0};
 
+    command.rawBuffer = buffer;
     result = tokenizeInput(&tokenStream, buffer);
     if (result != RESULT_OK) {
         goto cleanup;
@@ -43,7 +44,7 @@ ShellResult runCommandPipeline(ShellContext* ctx, char* buffer) {
         goto cleanup;
     }
 
-    result = executeCommandDebug(ctx, &command);
+    result = executeCommand(ctx, &command);
 
     cleanup:
     destroyTokenStream(&tokenStream);
@@ -58,8 +59,17 @@ void printError(ShellResult result) {
         case LEXER_ERR_QUOTE_MISMATCH:
             consoleOutput(MSG_ERR_INPUT, "Uninterrupted quote");
             break;
-        case EXEC_ERR_UNKNOWN_CMD:
-            consoleOutput(MSG_ERR_INPUT, "Command not found");
+        case EXEC_ERR_EXT_MISMATCH:
+            consoleOutput(MSG_ERR_INPUT, "Command or executable not found");
+            break;
+        case EXEC_ERR_INVALID_ARGS:
+            consoleOutput(MSG_ERR_INPUT, "Invalid arguments");
+            break;
+        case EXEC_ERR_EXT_ACCESS:
+            consoleOutput(MSG_ERROR, "Access denied");
+            break;
+        case EXEC_ERR:
+            consoleOutput(MSG_ERROR, "Failed to execute command");
             break;
         default:
             break;

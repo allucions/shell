@@ -30,6 +30,16 @@ ShellResult builtinPwd(ShellContext* ctx, Command* cmd) {
     return RESULT_OK;
 }
 
+ShellResult builtinCd(ShellContext* ctx, Command* cmd) {
+    (void)ctx;
+    if (cmd->argc != 2) return EXEC_ERR_INVALID_ARGS;
+
+    DWORD ret = SetCurrentDirectoryA(cmd->argv[1]->text);
+    if (ret == 0) return EXEC_ERR;
+
+    return RESULT_OK;
+}
+
 ShellResult builtinExit(ShellContext* ctx, Command* cmd) {
     (void)cmd;
     ctx->running = 0;
@@ -39,7 +49,8 @@ ShellResult builtinExit(ShellContext* ctx, Command* cmd) {
 static const BuiltinEntry builtinTable[] = { 
     {"echo", builtinEcho},
     {"pwd", builtinPwd},
-    {"q", builtinExit}
+    {"q", builtinExit},
+    {"cd", builtinCd}
 };
 
 static const size_t NUM_BUILTINS = sizeof(builtinTable) / sizeof(BuiltinEntry);
@@ -54,5 +65,4 @@ ShellResult dispatchBuiltin(ShellContext* ctx, Command* cmd) {
 
     return EXEC_BUILTIN_MISMATCH;
 }
-
 

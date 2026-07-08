@@ -7,6 +7,7 @@
 typedef struct {
     Token* argv[MAX_INPUT_ARGS + 1];
     int argc;
+    char* rawBuffer;
 } Command;
 
 ShellResult parseTokenStream(TokenStream* ts, Command* out);
