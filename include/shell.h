@@ -3,6 +3,8 @@
 
 // Shell default configs
 #define MAX_INPUT_BUFFER 256
+#define MAX_PATH_ENV_BUFFER 4096
+#define MAX_FILE_PATH 1024
 #define MAX_INPUT_ARGS 16
 
 #ifdef DEBUG
@@ -21,6 +23,7 @@ typedef enum {
     EXEC_ERR_UNKNOWN_CMD,
     EXEC_ERR_EXT_MISMATCH,
     EXEC_ERR_EXT_ACCESS,
+    EXEC_ERR_OVERFLOW,
     LEXER_EMPTY_STR,
     LEXER_ERR_MALLOC,
     LEXER_ERR_MAXARGS,

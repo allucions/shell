@@ -6,8 +6,25 @@
 
 typedef struct {
     const char* name;
+    const char* help;
     BuiltinHandler handler;
 } BuiltinEntry;
+
+ShellResult builtinEcho(ShellContext* ctx, Command *cmd);
+ShellResult builtinPwd(ShellContext* ctx, Command* cmd);
+ShellResult builtinCd(ShellContext* ctx, Command* cmd);
+ShellResult builtinExit(ShellContext* ctx, Command* cmd);
+ShellResult builtinHelp(ShellContext* ctx, Command* cmd);
+
+static const BuiltinEntry builtinTable[] = {
+    {"echo", "Prints text directly to the terminal screen.", builtinEcho},
+    {"pwd", "Displays the absolute path of the current working directory.", builtinPwd},
+    {"q", "Exits the shell.", builtinExit},
+    {"cd", "Changes the current directory of the shell.", builtinCd},
+    {"help", "Displays the list of internal commands.", builtinHelp}
+};
+
+static const size_t NUM_BUILTINS = sizeof(builtinTable) / sizeof(BuiltinEntry);
 
 ShellResult builtinEcho(ShellContext* ctx, Command *cmd) {
     (void)ctx;
@@ -46,14 +63,17 @@ ShellResult builtinExit(ShellContext* ctx, Command* cmd) {
     return RESULT_OK;
 }
 
-static const BuiltinEntry builtinTable[] = { 
-    {"echo", builtinEcho},
-    {"pwd", builtinPwd},
-    {"q", builtinExit},
-    {"cd", builtinCd}
-};
+ShellResult builtinHelp(ShellContext* ctx, Command* cmd) {
+    (void)ctx;
+    (void)cmd;
+    printf("Available commands:\n");
+    for (size_t i = 0; i < NUM_BUILTINS; i++) {
+        printf("%s \t %s\n", builtinTable[i].name, builtinTable[i].help);
+    }
 
-static const size_t NUM_BUILTINS = sizeof(builtinTable) / sizeof(BuiltinEntry);
+    return RESULT_OK;
+}
+
 
 ShellResult dispatchBuiltin(ShellContext* ctx, Command* cmd) {
     for (size_t i = 0; i < NUM_BUILTINS; i++) {
