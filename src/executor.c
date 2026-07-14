@@ -54,7 +54,7 @@ ShellResult resolveExecutable(const char* execName, int execLen, char* pathOut) 
             strcat(currentFilePath, EXT);
         }
 
-        DEBUG_PRINT("%s\n", currentFilePath);
+        // DEBUG_PRINT("%s\n", currentFilePath);
 
         DWORD attr = GetFileAttributesA(currentFilePath);
         // check if file path of executable exists
@@ -103,7 +103,6 @@ ShellResult executeExternal(ShellContext* ctx, Command* cmd) {
     si.cb = sizeof(si);
     memset(&pi, 0, sizeof(pi));
 
-
     if (!CreateProcessA(filePath, cmd->rawBuffer, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
         DWORD retCode = GetLastError();
         switch (retCode) {
@@ -134,6 +133,12 @@ ShellResult executeCommand(ShellContext* ctx, Command* cmd) {
     }
     
     DEBUG_PRINT("argc: %d\n", cmd->argc);
+    if (cmd->stdoutTarget != NULL) {
+        DEBUG_PRINT("stdout: %s\n", cmd->stdoutTarget->text);
+    }
+    if (cmd->stdinTarget != NULL) {
+        DEBUG_PRINT("stdin: %s\n", cmd->stdinTarget->text);
+    }
 
     ShellResult result;
     result = dispatchBuiltin(ctx, cmd);

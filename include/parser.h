@@ -7,6 +7,9 @@
 typedef struct {
     Token* argv[MAX_INPUT_ARGS + 1];
     int argc;
+    Token* stdinTarget;
+    Token* stdoutTarget;
+    int appendStdout;
     char* rawBuffer;
 } Command;
 

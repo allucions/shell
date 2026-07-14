@@ -50,6 +50,21 @@ char* copyToken(char* start, char* end, int* tokenLengthOut) {
     return tokenStr;
 }
 
+TokenClassifier classifyToken(const char* tokenStr) {
+    if (strcmp(tokenStr, ">") == 0) {
+        DEBUG_PRINT("%s \t: %s\n", tokenStr, "TOKEN_REDIRECT_OUT");
+        return TOKEN_REDIRECT_OUT;
+    } else if (strcmp(tokenStr, ">>") == 0) {
+        DEBUG_PRINT("%s \t: %s\n", tokenStr, "TOKEN_REDIRECT_APPEND");
+        return TOKEN_REDIRECT_APPEND;
+    } else if (strcmp(tokenStr, "<") == 0) {
+        DEBUG_PRINT("%s \t: %s\n", tokenStr, "TOKEN_REDIRECT_IN");
+        return TOKEN_REDIRECT_IN;
+    }
+    DEBUG_PRINT("%s \t: %s\n", tokenStr, "TOKEN_TEXT");
+    return TOKEN_TEXT;
+}
+
 ShellResult createToken(TokenStream* ts, char* start, char* end) {
     if (ts->numTokens >= MAX_INPUT_ARGS) {
         return LEXER_ERR_MAXARGS;
@@ -60,13 +75,14 @@ ShellResult createToken(TokenStream* ts, char* start, char* end) {
     
     if (tokenStr == NULL) return LEXER_ERR_MALLOC;
 
-    ts->tokens[ts->numTokens].type = TOKEN_TEXT; //default for now
+    TokenClassifier tokenType = classifyToken(tokenStr);
+    ts->tokens[ts->numTokens].type = tokenType;
     ts->tokens[ts->numTokens].text = tokenStr;
     ts->tokens[ts->numTokens].length = tokenLen;
+
     ts->numTokens++;
 
-    DEBUG_PRINT("%s\n", tokenStr);
-    return 0;
+    return RESULT_OK;
 }
 
 ShellResult tokenizeInput(TokenStream* ts, char* rawBuffer) {
@@ -94,14 +110,13 @@ ShellResult tokenizeInput(TokenStream* ts, char* rawBuffer) {
                     }
 
                     tokenStart = current;
-                    DEBUG_PRINT("token start: %c at %p\n", *tokenStart, tokenStart);
+                    // DEBUG_PRINT("token start: %c at %p\n", *tokenStart, tokenStart);
                 }
                 break;
 
             case STATE_INTOKEN:
                 if (charType == CHAR_SPACE) {
-                    // token has ended
-                    DEBUG_PRINT("token end: %c at %p\n", *(current - 1), current);
+                    // DEBUG_PRINT("token end: %c at %p\n", *(current - 1), current);
                     lexerState = STATE_DEFAULT;
                     result = createToken(ts, tokenStart, current - 1);
                     if (result) return result;
@@ -110,7 +125,7 @@ ShellResult tokenizeInput(TokenStream* ts, char* rawBuffer) {
                 break;
             case STATE_INQUOTE:
                 if (charType == CHAR_QUOTE) {
-                    DEBUG_PRINT("token end: %c at %p\n", *current, current);
+                    // DEBUG_PRINT("token end: %c at %p\n", *current, current);
                     lexerState = STATE_DEFAULT; 
                     result = createToken(ts, tokenStart + 1, current - 1);
                     if (result) return result;
@@ -124,7 +139,7 @@ ShellResult tokenizeInput(TokenStream* ts, char* rawBuffer) {
     }
 
     if (lexerState == STATE_INTOKEN) { // reached end of buffer, get last token
-        DEBUG_PRINT("token end: %c at %p\n", *(current - 1), current - 1);
+        // DEBUG_PRINT("token end: %c at %p\n", *(current - 1), current - 1);
         result = createToken(ts, tokenStart, current - 1);
         if (result) return result;
     } else if (lexerState == STATE_INQUOTE) { // uninterrupted quote
@@ -139,7 +154,7 @@ void destroyTokenStream(TokenStream* ts) {
 
     for (int i = 0; i < ts->numTokens; i++){
         if (ts->tokens[i].text != NULL) {
-            DEBUG_PRINT("deallocating token%d at %p\n", i, &(ts->tokens[i]));
+            // DEBUG_PRINT("deallocating token%d at %p\n", i, &(ts->tokens[i]));
             free((char*)ts->tokens[i].text);
             ts->tokens[i].text = NULL;
         }

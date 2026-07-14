@@ -62,6 +62,12 @@ void printError(ShellResult result) {
         case EXEC_ERR_EXT_MISMATCH:
             consoleOutput(MSG_ERR_INPUT, "Command or executable not found");
             break;
+        case PARSER_ERR_EXPECTED_FILENAME:
+            consoleOutput(MSG_ERR_INPUT, "Expected filename for redirection");
+            break;
+        case PARSER_ERR_REDIRECT_DUP:
+            consoleOutput(MSG_ERR_INPUT, "Duplicated redirection");
+            break;
         case EXEC_ERR_INVALID_ARGS:
             consoleOutput(MSG_ERR_INPUT, "Invalid arguments");
             break;
