@@ -1,6 +1,8 @@
 #ifndef SHELL_H
 #define SHELL_H
 
+#include <windows.h>
+
 // Shell default configs
 #define MAX_INPUT_BUFFER 256
 #define MAX_PATH_ENV_BUFFER 4096
@@ -35,9 +37,13 @@ typedef enum {
 
 typedef struct {
     int running;
+    HANDLE consoleIn;
+    HANDLE consoleOut;
+    HANDLE consoleErr;
 } ShellContext;
 
 ShellContext* createShellContext();
 void destroyShellContext(ShellContext* ctx);
+ShellResult writeToShell(HANDLE hFile, const char* format, ...);
 
 #endif

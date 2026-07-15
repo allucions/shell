@@ -3,6 +3,7 @@
 #include <windows.h>
 #include "builtins.h"
 #include "shell.h"
+#include "executor.h"
 
 typedef struct {
     const char* name;
@@ -10,11 +11,11 @@ typedef struct {
     BuiltinHandler handler;
 } BuiltinEntry;
 
-ShellResult builtinEcho(ShellContext* ctx, Command *cmd);
-ShellResult builtinPwd(ShellContext* ctx, Command* cmd);
-ShellResult builtinCd(ShellContext* ctx, Command* cmd);
-ShellResult builtinExit(ShellContext* ctx, Command* cmd);
-ShellResult builtinHelp(ShellContext* ctx, Command* cmd);
+ShellResult builtinEcho(ShellContext* shell, ExecutionContext* exec, Command *cmd);
+ShellResult builtinPwd(ShellContext* shell, ExecutionContext* exec, Command* cmd);
+ShellResult builtinCd(ShellContext* shell, ExecutionContext* exec, Command* cmd);
+ShellResult builtinExit(ShellContext* shell, ExecutionContext* exec, Command* cmd);
+ShellResult builtinHelp(ShellContext* shell, ExecutionContext* exec, Command* cmd);
 
 static const BuiltinEntry builtinTable[] = {
     {"echo", "Prints text directly to the terminal screen.", builtinEcho},
@@ -26,29 +27,30 @@ static const BuiltinEntry builtinTable[] = {
 
 static const size_t NUM_BUILTINS = sizeof(builtinTable) / sizeof(BuiltinEntry);
 
-ShellResult builtinEcho(ShellContext* ctx, Command *cmd) {
-    (void)ctx;
+ShellResult builtinEcho(ShellContext* shell, ExecutionContext* exec, Command *cmd) {
+    (void)shell;
     for (int i = 1; i < (cmd->argc) - 1; i++) {
-        printf("%s ", cmd->argv[i]->text);
+        writeToShell(exec->hOutput, "%s ", cmd->argv[i]->text);
     }
 
-    printf("%s\n", cmd->argv[(cmd->argc) - 1]->text);
+    writeToShell(exec->hOutput, "%s\n", cmd->argv[cmd->argc - 1]->text);
 
     return RESULT_OK;
 }
 
-ShellResult builtinPwd(ShellContext* ctx, Command* cmd) {
-    (void)ctx;
+ShellResult builtinPwd(ShellContext* shell, ExecutionContext* exec, Command* cmd) {
+    (void)shell;
     (void)cmd;
     char currentDirectory[MAX_PATH];
     DWORD ret = GetCurrentDirectoryA(sizeof(currentDirectory), currentDirectory);
     if (ret == 0) return EXEC_ERR;
-    printf("%s\n", currentDirectory);
+    writeToShell(exec->hOutput, "%s\n", currentDirectory);
     return RESULT_OK;
 }
 
-ShellResult builtinCd(ShellContext* ctx, Command* cmd) {
-    (void)ctx;
+ShellResult builtinCd(ShellContext* shell, ExecutionContext* exec, Command* cmd) {
+    (void)shell;
+    (void)exec;
     if (cmd->argc != 2) return EXEC_ERR_INVALID_ARGS;
 
     DWORD ret = SetCurrentDirectoryA(cmd->argv[1]->text);
@@ -57,32 +59,32 @@ ShellResult builtinCd(ShellContext* ctx, Command* cmd) {
     return RESULT_OK;
 }
 
-ShellResult builtinExit(ShellContext* ctx, Command* cmd) {
+ShellResult builtinExit(ShellContext* shell, ExecutionContext* exec, Command* cmd) {
+    (void)exec;
     (void)cmd;
-    ctx->running = 0;
+    shell->running = 0;
     return RESULT_OK;
 }
 
-ShellResult builtinHelp(ShellContext* ctx, Command* cmd) {
-    (void)ctx;
+ShellResult builtinHelp(ShellContext* shell, ExecutionContext* exec, Command* cmd) {
+    (void)shell;
     (void)cmd;
-    printf("Available commands:\n");
+    writeToShell(exec->hOutput, "Available commands:\n");
     for (size_t i = 0; i < NUM_BUILTINS; i++) {
-        printf("%s \t %s\n", builtinTable[i].name, builtinTable[i].help);
+        writeToShell(exec->hOutput, "%s \t %s\n", builtinTable[i].name, builtinTable[i].help);
     }
 
     return RESULT_OK;
 }
 
 
-ShellResult dispatchBuiltin(ShellContext* ctx, Command* cmd) {
+ShellResult dispatchBuiltin(ShellContext* shell, ExecutionContext* exec, Command* cmd) {
     for (size_t i = 0; i < NUM_BUILTINS; i++) {
         if (strcmp(builtinTable[i].name, cmd->argv[0]->text) == 0) {
-            DEBUG_PRINT("Executing builtin %s\n", builtinTable[i].name); 
-            return builtinTable[i].handler(ctx, cmd);
+            DEBUG_PRINT("Executing builtin %s\n", builtinTable[i].name);
+            return builtinTable[i].handler(shell, exec, cmd);
         }
     }
 
     return EXEC_BUILTIN_MISMATCH;
 }
-

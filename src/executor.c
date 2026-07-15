@@ -82,8 +82,8 @@ int argContainsPath(const char* argv) {
     return 1;
 }
 
-ShellResult executeExternal(ShellContext* ctx, Command* cmd) {
-    (void)ctx;
+ShellResult executeExternal(ShellContext* shell, ExecutionContext* exec, Command* cmd) {
+    (void)shell;
 
     char filePath[MAX_FILE_PATH];
 
@@ -101,9 +101,13 @@ ShellResult executeExternal(ShellContext* ctx, Command* cmd) {
     PROCESS_INFORMATION pi;
     memset(&si, 0, sizeof(si));
     si.cb = sizeof(si);
+    si.dwFlags |= STARTF_USESTDHANDLES;
+    si.hStdInput = exec->hInput;
+    si.hStdOutput = exec->hOutput;
+    si.hStdError = shell->consoleErr;
     memset(&pi, 0, sizeof(pi));
 
-    if (!CreateProcessA(filePath, cmd->rawBuffer, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
+    if (!CreateProcessA(filePath, cmd->rawBuffer, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi)) {
         DWORD retCode = GetLastError();
         switch (retCode) {
             case ERROR_FILE_NOT_FOUND:
@@ -125,7 +129,70 @@ ShellResult executeExternal(ShellContext* ctx, Command* cmd) {
     return RESULT_OK;
 }
 
-ShellResult executeCommand(ShellContext* ctx, Command* cmd) {
+ShellResult createExecutionContext(const Command* cmd, ExecutionContext* exec) {
+    HANDLE hFile = NULL;
+    SECURITY_ATTRIBUTES sa;
+    sa.nLength = sizeof(SECURITY_ATTRIBUTES);
+    sa.lpSecurityDescriptor = NULL;
+    sa.bInheritHandle = TRUE;
+
+    DWORD ret;
+    if (cmd->stdoutTarget != NULL) {
+        if (cmd->appendStdout == 0) {
+            hFile = CreateFileA(
+                cmd->stdoutTarget->text,
+                GENERIC_WRITE,
+                FILE_SHARE_READ,
+                &sa,
+                CREATE_ALWAYS,
+                FILE_ATTRIBUTE_NORMAL,
+                NULL
+            );
+        } else {
+            hFile = CreateFileA(
+                cmd->stdoutTarget->text,
+                FILE_APPEND_DATA,
+                FILE_SHARE_READ,
+                &sa,
+                OPEN_ALWAYS,
+                FILE_ATTRIBUTE_NORMAL,
+                NULL
+            );
+        }
+        if (hFile == INVALID_HANDLE_VALUE) goto error;
+        exec->hOutput = hFile;
+    }
+    if (cmd->stdinTarget != NULL) {
+        hFile = CreateFileA(
+            cmd->stdinTarget->text,
+            GENERIC_READ,
+            FILE_SHARE_READ,
+            &sa,
+            OPEN_EXISTING,
+            FILE_ATTRIBUTE_NORMAL,
+            NULL
+        );
+        if (hFile == INVALID_HANDLE_VALUE) goto error;
+        exec->hInput = hFile;
+    }
+
+    return RESULT_OK;
+
+    error:
+    ret = GetLastError();
+    return EXEC_ERR; // for now
+}
+
+void cleanupExecutionContext(ShellContext* shell, ExecutionContext* exec) {
+    if (exec->hInput != shell->consoleIn) {
+        CloseHandle(exec->hInput);
+    }
+    if (exec->hOutput != shell->consoleOut) {
+        CloseHandle(exec->hOutput);
+    }
+}
+
+ShellResult executeCommand(ShellContext* shell, Command* cmd) {
     if (cmd->argc == 0) return EXEC_ERR_NO_ARGS;
 
     for (int i = 0; i < cmd->argc; i++) {
@@ -140,14 +207,29 @@ ShellResult executeCommand(ShellContext* ctx, Command* cmd) {
         DEBUG_PRINT("stdin: %s\n", cmd->stdinTarget->text);
     }
 
+    DEBUG_PRINT("raw: %s\n", cmd->rawBuffer);
+
     ShellResult result;
-    result = dispatchBuiltin(ctx, cmd);
+    ExecutionContext exec = {
+        .hInput = shell->consoleIn,
+        .hOutput = shell->consoleOut
+    };
+
+    result = createExecutionContext(cmd, &exec);
+    if (result != RESULT_OK) goto cleanup;
+
+    result = dispatchBuiltin(shell, &exec, cmd);
 
     if (result != EXEC_BUILTIN_MISMATCH) {
-        return result;
+        goto cleanup;
     } else {
-        return executeExternal(ctx, cmd);
+        result = executeExternal(shell, &exec, cmd);
     }
+
+    cleanup:
+    cleanupExecutionContext(shell, &exec);
+    return result;
+
 }
 
 

@@ -78,6 +78,7 @@ ShellResult createToken(TokenStream* ts, char* start, char* end) {
     TokenClassifier tokenType = classifyToken(tokenStr);
     ts->tokens[ts->numTokens].type = tokenType;
     ts->tokens[ts->numTokens].text = tokenStr;
+    ts->tokens[ts->numTokens].rawPosition = start;
     ts->tokens[ts->numTokens].length = tokenLen;
 
     ts->numTokens++;
@@ -110,7 +111,7 @@ ShellResult tokenizeInput(TokenStream* ts, char* rawBuffer) {
                     }
 
                     tokenStart = current;
-                    // DEBUG_PRINT("token start: %c at %p\n", *tokenStart, tokenStart);
+                    DEBUG_PRINT("token start: %c at %p\n", *tokenStart, tokenStart);
                 }
                 break;
 

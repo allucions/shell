@@ -14,6 +14,7 @@ typedef enum {
 typedef struct Token {
     TokenClassifier type;
     const char* text;
+    char* rawPosition;
     size_t length;
 } Token;
 
@@ -23,6 +24,6 @@ typedef struct TokenStream {
 } TokenStream;
 
 ShellResult tokenizeInput(TokenStream* ts, char* buffer);
-void destroyTokenStream(TokenStream* ts); 
+void destroyTokenStream(TokenStream* ts);
 
 #endif

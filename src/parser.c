@@ -34,6 +34,7 @@ ShellResult parseTokenStream(TokenStream* ts, Command* out) {
                     break;
             }
 
+            *(tokenPtr[tokenIdx].rawPosition) = '\0'; // truncate raw buffer
             tokenIdx += 2;
             continue;
         } else if (tokenPtr[tokenIdx].type == TOKEN_TEXT) {
